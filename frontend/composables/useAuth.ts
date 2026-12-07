@@ -1,0 +1,60 @@
+import type { AuthUser } from '~/types/api'
+
+export function useAuth() {
+  const token = useCookie<string | null>('auth_token', {
+    default: () => null,
+    sameSite: 'lax',
+  })
+  const user = useState<AuthUser | null>('auth_user', () => null)
+  const { request } = useApi()
+
+  async function login(email: string, password: string): Promise<void> {
+    const res = await request<{
+      message: string
+      data: { token: string; user: AuthUser }
+    }>('/login', {
+      method: 'POST',
+      body: { email, password },
+    })
+
+    token.value = res.data.token
+    user.value = res.data.user
+  }
+
+  async function fetchMe(): Promise<AuthUser | null> {
+    if (!token.value) {
+      user.value = null
+      return null
+    }
+
+    try {
+      const res = await request<{ data: AuthUser }>('/me')
+      user.value = res.data
+      return res.data
+    } catch {
+      token.value = null
+      user.value = null
+      return null
+    }
+  }
+
+  async function logout(): Promise<void> {
+    try {
+      if (token.value) {
+        await request('/logout', { method: 'POST' })
+      }
+    } finally {
+      token.value = null
+      user.value = null
+      await navigateTo('/login')
+    }
+  }
+
+  return {
+    token,
+    user,
+    login,
+    fetchMe,
+    logout,
+  }
+}
