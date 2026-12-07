@@ -16,6 +16,7 @@ class TransactionController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         $query = Transaction::query()
+            ->where('user_id', $request->user()->id)
             ->with('coa.category')
             ->when($request->filled('start_date'), fn ($q) => $q->whereDate('transaction_date', '>=', $request->string('start_date')))
             ->when($request->filled('end_date'), fn ($q) => $q->whereDate('transaction_date', '<=', $request->string('end_date')))
@@ -42,7 +43,10 @@ class TransactionController extends Controller
 
     public function store(StoreTransactionRequest $request): JsonResponse
     {
-        $transaction = Transaction::create($request->validated());
+        $transaction = Transaction::create([
+            ...$request->validated(),
+            'user_id' => $request->user()->id,
+        ]);
         $transaction->load('coa.category');
 
         return (new TransactionResource($transaction))
@@ -51,8 +55,10 @@ class TransactionController extends Controller
             ->setStatusCode(201);
     }
 
-    public function show(Transaction $transaction): TransactionResource
+    public function show(Request $request, Transaction $transaction): TransactionResource
     {
+        abort_if($transaction->user_id !== $request->user()->id, 404);
+
         $transaction->load('coa.category');
 
         return new TransactionResource($transaction);
@@ -60,6 +66,8 @@ class TransactionController extends Controller
 
     public function update(UpdateTransactionRequest $request, Transaction $transaction): JsonResponse
     {
+        abort_if($transaction->user_id !== $request->user()->id, 404);
+
         $transaction->update($request->validated());
         $transaction->load('coa.category');
 
@@ -68,8 +76,10 @@ class TransactionController extends Controller
             ->response();
     }
 
-    public function destroy(Transaction $transaction): JsonResponse
+    public function destroy(Request $request, Transaction $transaction): JsonResponse
     {
+        abort_if($transaction->user_id !== $request->user()->id, 404);
+
         $transaction->delete();
 
         return response()->json([

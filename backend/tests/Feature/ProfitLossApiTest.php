@@ -268,4 +268,51 @@ class ProfitLossApiTest extends TestCase
         $binary = file_get_contents($response->getFile()->getPathname());
         $this->assertStringStartsWith('PK', $binary);
     }
+
+    public function test_newly_registered_user_starts_with_zero_data_and_is_isolated(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $adminCategory = CoaCategory::firstOrFail();
+        $adminCoa = Coa::firstOrFail();
+        $adminTx = Transaction::firstOrFail();
+
+        $reg = $this->postJson('/api/register', [
+            'name' => 'Akun Baru',
+            'email' => 'akunbaru@example.com',
+            'password' => 'secret123',
+            'password_confirmation' => 'secret123',
+        ])->assertCreated();
+
+        $token = $reg->json('data.token');
+
+        $this->withToken($token)->getJson('/api/coa-categories')->assertOk()->assertJsonCount(0, 'data');
+        $this->withToken($token)->getJson('/api/coas')->assertOk()->assertJsonCount(0, 'data');
+        $this->withToken($token)->getJson('/api/transactions')->assertOk()->assertJsonCount(0, 'data');
+
+        $report = $this->withToken($token)
+            ->getJson('/api/reports/profit-loss?start=2022-01&end=2022-03')
+            ->assertOk()
+            ->json('data');
+
+        $this->assertEquals(0, $report['income']['grand_total']);
+        $this->assertEquals(0, $report['expense']['grand_total']);
+        $this->assertEquals(0, $report['net_income']['grand_total']);
+
+        // Cannot access or mutate another user's records.
+        $this->withToken($token)->getJson("/api/coa-categories/{$adminCategory->id}")->assertNotFound();
+        $this->withToken($token)->getJson("/api/coas/{$adminCoa->id}")->assertNotFound();
+        $this->withToken($token)->getJson("/api/transactions/{$adminTx->id}")->assertNotFound();
+
+        // New user can reuse the same category name and COA code independently.
+        $ownCat = $this->withToken($token)->postJson('/api/coa-categories', [
+            'name' => 'Salary',
+            'type' => 'income',
+        ])->assertCreated();
+
+        $this->withToken($token)->postJson('/api/coas', [
+            'code' => '401',
+            'name' => 'Gaji Pribadi',
+            'coa_category_id' => $ownCat->json('data.id'),
+        ])->assertCreated();
+    }
 }

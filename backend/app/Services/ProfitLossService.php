@@ -9,9 +9,9 @@ use Illuminate\Support\Facades\DB;
 
 class ProfitLossService
 {
-    public function generate(?string $startMonth = null, ?string $endMonth = null): array
+    public function generate(?string $startMonth = null, ?string $endMonth = null, ?int $userId = null): array
     {
-        [$start, $end] = $this->resolvePeriod($startMonth, $endMonth);
+        [$start, $end] = $this->resolvePeriod($startMonth, $endMonth, $userId);
         $months = $this->buildMonthList($start, $end);
 
         $startDate = $start->copy()->startOfMonth()->toDateString();
@@ -28,6 +28,7 @@ class ProfitLossService
         $aggregated = DB::table('transactions')
             ->join('coas', 'transactions.coa_id', '=', 'coas.id')
             ->join('coa_categories', 'coas.coa_category_id', '=', 'coa_categories.id')
+            ->when($userId !== null, fn ($q) => $q->where('transactions.user_id', $userId))
             ->whereBetween('transactions.transaction_date', [$startDate, $endDate])
             ->selectRaw("{$periodExpr} as period")
             ->selectRaw('coa_categories.id as category_id')
@@ -41,6 +42,7 @@ class ProfitLossService
         }
 
         $categories = CoaCategory::query()
+            ->when($userId !== null, fn ($q) => $q->where('user_id', $userId))
             ->orderByRaw("CASE WHEN type = 'income' THEN 0 ELSE 1 END")
             ->orderBy('id')
             ->get();
@@ -115,10 +117,11 @@ class ProfitLossService
     /**
      * @return array{0: Carbon, 1: Carbon}
      */
-    private function resolvePeriod(?string $startMonth, ?string $endMonth): array
+    private function resolvePeriod(?string $startMonth, ?string $endMonth, ?int $userId): array
     {
         if (! $startMonth && ! $endMonth) {
             $bounds = Transaction::query()
+                ->when($userId !== null, fn ($q) => $q->where('user_id', $userId))
                 ->selectRaw('MIN(transaction_date) as min_date, MAX(transaction_date) as max_date')
                 ->first();
 

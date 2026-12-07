@@ -15,8 +15,15 @@ class StoreCoaCategoryRequest extends FormRequest
 
     public function rules(): array
     {
+        $userId = $this->user()->id;
+
         return [
-            'name' => ['required', 'string', 'max:100', 'unique:coa_categories,name'],
+            'name' => [
+                'required',
+                'string',
+                'max:100',
+                Rule::unique('coa_categories', 'name')->where('user_id', $userId),
+            ],
             'type' => ['required', Rule::in([CoaCategory::TYPE_INCOME, CoaCategory::TYPE_EXPENSE])],
         ];
     }

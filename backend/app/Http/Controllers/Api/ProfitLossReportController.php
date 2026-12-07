@@ -20,7 +20,8 @@ class ProfitLossReportController extends Controller
     {
         $report = $this->profitLossService->generate(
             $request->validated('start'),
-            $request->validated('end')
+            $request->validated('end'),
+            $request->user()->id
         );
 
         return response()->json([
@@ -32,7 +33,8 @@ class ProfitLossReportController extends Controller
     {
         $report = $this->profitLossService->generate(
             $request->validated('start'),
-            $request->validated('end')
+            $request->validated('end'),
+            $request->user()->id
         );
 
         $filename = "profit-loss-{$report['period']['start']}-to-{$report['period']['end']}.xlsx";

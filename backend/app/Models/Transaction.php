@@ -11,6 +11,7 @@ class Transaction extends Model
     use HasFactory;
 
     protected $fillable = [
+        'user_id',
         'transaction_date',
         'coa_id',
         'description',
@@ -25,6 +26,11 @@ class Transaction extends Model
             'debit' => 'decimal:2',
             'credit' => 'decimal:2',
         ];
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 
     public function coa(): BelongsTo

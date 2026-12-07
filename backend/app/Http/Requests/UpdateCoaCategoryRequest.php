@@ -15,10 +15,18 @@ class UpdateCoaCategoryRequest extends FormRequest
 
     public function rules(): array
     {
+        $userId = $this->user()->id;
         $categoryId = $this->route('coa_category')?->id ?? $this->route('coa_category');
 
         return [
-            'name' => ['required', 'string', 'max:100', Rule::unique('coa_categories', 'name')->ignore($categoryId)],
+            'name' => [
+                'required',
+                'string',
+                'max:100',
+                Rule::unique('coa_categories', 'name')
+                    ->where('user_id', $userId)
+                    ->ignore($categoryId),
+            ],
             'type' => ['required', Rule::in([CoaCategory::TYPE_INCOME, CoaCategory::TYPE_EXPENSE])],
         ];
     }

@@ -13,7 +13,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        User::updateOrCreate(
+        $admin = User::updateOrCreate(
             ['email' => 'admin@example.com'],
             [
                 'name' => 'Admin Keuangan',
@@ -32,7 +32,7 @@ class DatabaseSeeder extends Seeder
         $categories = [];
         foreach ($categoriesData as $item) {
             $categories[$item['name']] = CoaCategory::updateOrCreate(
-                ['name' => $item['name']],
+                ['user_id' => $admin->id, 'name' => $item['name']],
                 ['type' => $item['type']]
             );
         }
@@ -51,7 +51,7 @@ class DatabaseSeeder extends Seeder
         $coas = [];
         foreach ($coasData as $item) {
             $coas[$item['code']] = Coa::updateOrCreate(
-                ['code' => $item['code']],
+                ['user_id' => $admin->id, 'code' => $item['code']],
                 [
                     'name' => $item['name'],
                     'coa_category_id' => $categories[$item['category']]->id,
@@ -59,7 +59,7 @@ class DatabaseSeeder extends Seeder
             );
         }
 
-        if (! Transaction::whereBetween('transaction_date', ['2022-01-01', '2022-12-31'])->exists()) {
+        if (! Transaction::where('user_id', $admin->id)->whereBetween('transaction_date', ['2022-01-01', '2022-12-31'])->exists()) {
             $transactions2022 = [
                 // 2022-01: Salary 12.000.000, Other Income 5.500.000, Family 500.000, Transport 200.000, Meal 150.000
                 ['date' => '2022-01-05', 'code' => '401', 'desc' => 'Gaji Karyawan Januari 2022', 'debit' => 0, 'credit' => 5000000],
@@ -94,6 +94,7 @@ class DatabaseSeeder extends Seeder
 
             foreach ($transactions2022 as $row) {
                 Transaction::create([
+                    'user_id' => $admin->id,
                     'transaction_date' => $row['date'],
                     'coa_id' => $coas[$row['code']]->id,
                     'description' => $row['desc'],
@@ -134,6 +135,7 @@ class DatabaseSeeder extends Seeder
             foreach ($rows as $row) {
                 Transaction::firstOrCreate(
                     [
+                        'user_id' => $admin->id,
                         'transaction_date' => $row['date'],
                         'coa_id' => $coas[$row['code']]->id,
                         'description' => $row['desc'],

@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 class StoreTransactionRequest extends FormRequest
@@ -22,9 +23,15 @@ class StoreTransactionRequest extends FormRequest
 
     public function rules(): array
     {
+        $userId = $this->user()->id;
+
         return [
             'transaction_date' => ['required', 'date'],
-            'coa_id' => ['required', 'integer', 'exists:coas,id'],
+            'coa_id' => [
+                'required',
+                'integer',
+                Rule::exists('coas', 'id')->where('user_id', $userId),
+            ],
             'description' => ['required', 'string', 'max:255'],
             'debit' => ['required', 'numeric', 'min:0'],
             'credit' => ['required', 'numeric', 'min:0'],

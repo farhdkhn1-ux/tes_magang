@@ -16,6 +16,7 @@ class CoaController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         $coas = Coa::query()
+            ->where('user_id', $request->user()->id)
             ->with('category')
             ->withCount('transactions')
             ->when($request->filled('coa_category_id'), fn ($q) => $q->where('coa_category_id', $request->integer('coa_category_id')))
@@ -32,7 +33,10 @@ class CoaController extends Controller
 
     public function store(StoreCoaRequest $request): JsonResponse
     {
-        $coa = Coa::create($request->validated());
+        $coa = Coa::create([
+            ...$request->validated(),
+            'user_id' => $request->user()->id,
+        ]);
         $coa->load('category')->loadCount('transactions');
 
         return (new CoaResource($coa))
@@ -41,8 +45,10 @@ class CoaController extends Controller
             ->setStatusCode(201);
     }
 
-    public function show(Coa $coa): CoaResource
+    public function show(Request $request, Coa $coa): CoaResource
     {
+        abort_if($coa->user_id !== $request->user()->id, 404);
+
         $coa->load('category')->loadCount('transactions');
 
         return new CoaResource($coa);
@@ -50,6 +56,8 @@ class CoaController extends Controller
 
     public function update(UpdateCoaRequest $request, Coa $coa): JsonResponse
     {
+        abort_if($coa->user_id !== $request->user()->id, 404);
+
         $coa->update($request->validated());
         $coa->load('category')->loadCount('transactions');
 
@@ -58,8 +66,10 @@ class CoaController extends Controller
             ->response();
     }
 
-    public function destroy(Coa $coa): JsonResponse
+    public function destroy(Request $request, Coa $coa): JsonResponse
     {
+        abort_if($coa->user_id !== $request->user()->id, 404);
+
         $usedCount = $coa->transactions()->count();
 
         if ($usedCount > 0) {
