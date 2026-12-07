@@ -1,0 +1,6 @@
+# Fokus statistik bahasa GitHub ke stack utama (PHP + Vue)
+*.ts linguist-detectable=false
+*.js linguist-detectable=false
+*.css linguist-detectable=false
+*.blade.php linguist-detectable=false
+*.sh linguist-detectable=false
