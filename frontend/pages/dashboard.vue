@@ -6,6 +6,7 @@ useHead({
 })
 
 const { request } = useApi()
+const cache = useAppCache()
 
 const selectedMonth = ref(currentYearMonth())
 const loading = ref(true)
@@ -15,7 +16,21 @@ const latestTransactions = ref<TransactionItem[]>([])
 const latestAvailableMonth = ref<string | null>(null)
 
 async function loadDashboard() {
-  loading.value = true
+  const cacheKey = `dashboard:${selectedMonth.value}`
+  const cached = cache.get<{
+    report: ProfitLossReport
+    latestTransactions: TransactionItem[]
+    latestAvailableMonth: string | null
+  }>(cacheKey)
+
+  if (cached) {
+    report.value = cached.report
+    latestTransactions.value = cached.latestTransactions
+    latestAvailableMonth.value = cached.latestAvailableMonth
+    loading.value = false
+  } else {
+    loading.value = true
+  }
   errorMessage.value = ''
 
   try {
@@ -34,8 +49,16 @@ async function loadDashboard() {
     report.value = reportRes.data
     latestTransactions.value = txRes.data
     latestAvailableMonth.value = txRes.data[0]?.transaction_date?.slice(0, 7) ?? null
+
+    cache.set(cacheKey, {
+      report: report.value,
+      latestTransactions: latestTransactions.value,
+      latestAvailableMonth: latestAvailableMonth.value,
+    })
   } catch (err) {
-    errorMessage.value = extractApiError(err, 'Gagal memuat ringkasan dashboard.')
+    if (!cached) {
+      errorMessage.value = extractApiError(err, 'Gagal memuat ringkasan dashboard.')
+    }
   } finally {
     loading.value = false
   }

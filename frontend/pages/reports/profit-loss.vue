@@ -6,6 +6,7 @@ useHead({
 })
 
 const { request, downloadExcel } = useApi()
+const cache = useAppCache()
 
 const currentYear = new Date().getFullYear()
 const startMonth = ref(`${currentYear}-01`)
@@ -24,7 +25,14 @@ async function fetchReport() {
     return
   }
 
-  loading.value = true
+  const cacheKey = `report:${startMonth.value}:${endMonth.value}`
+  const cached = cache.get<ProfitLossReport>(cacheKey)
+  if (cached) {
+    report.value = cached
+    loading.value = false
+  } else {
+    loading.value = true
+  }
 
   try {
     const res = await request<{ data: ProfitLossReport }>('/reports/profit-loss', {
@@ -36,8 +44,11 @@ async function fetchReport() {
     report.value = res.data
     startMonth.value = res.data.period.start
     endMonth.value = res.data.period.end
+    cache.set(`report:${res.data.period.start}:${res.data.period.end}`, res.data)
   } catch (err) {
-    errorMessage.value = extractApiError(err, 'Gagal memuat laporan Profit/Loss.')
+    if (!cached) {
+      errorMessage.value = extractApiError(err, 'Gagal memuat laporan Profit/Loss.')
+    }
   } finally {
     loading.value = false
   }

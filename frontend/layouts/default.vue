@@ -145,20 +145,26 @@ async function handleLogout() {
     </main>
 
     <footer class="mx-auto mt-10 w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-col items-start justify-between gap-3 rounded-t-[24px] border border-b-0 border-ink bg-ink px-6 py-5 text-sm text-white sm:flex-row sm:items-center">
-        <div class="flex items-center gap-2 font-semibold">
-          <span class="inline-block h-2.5 w-2.5 rounded-full bg-limebrand" aria-hidden="true" />
-          <span>LabaRugi</span>
-          <span class="font-normal text-[#D6D7E0]">Laporan Profit/Loss Berbasis COA</span>
+      <div class="flex flex-col gap-4 rounded-t-[20px] border border-b-0 border-ink bg-ink px-5 py-5 text-sm text-white sm:flex-row sm:items-center sm:justify-between sm:rounded-t-[24px] sm:px-6">
+        <div class="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-3">
+          <span class="text-base font-bold tracking-tight text-limebrand">LabaRugi</span>
+          <span class="text-xs text-[#D6D7E0] sm:text-sm">Laporan Profit/Loss Berbasis COA</span>
         </div>
-        <div class="flex flex-wrap items-center gap-4 text-[#D6D7E0]">
-          <NuxtLink to="/transactions" class="underline-offset-4 hover:text-limebrand hover:underline">
+
+        <nav aria-label="Tautan footer" class="grid grid-cols-2 gap-2 border-t border-white/15 pt-3.5 sm:flex sm:items-center sm:gap-5 sm:border-t-0 sm:pt-0">
+          <NuxtLink
+            to="/transactions"
+            class="inline-flex min-h-[44px] items-center justify-center rounded-[12px] border border-white/20 px-3 text-xs font-medium text-white transition-colors hover:border-limebrand hover:text-limebrand sm:min-h-[44px] sm:border-0 sm:px-0 sm:text-sm sm:text-[#D6D7E0] sm:underline-offset-4 sm:hover:underline"
+          >
             Transaksi
           </NuxtLink>
-          <NuxtLink to="/reports/profit-loss" class="underline-offset-4 hover:text-limebrand hover:underline">
+          <NuxtLink
+            to="/reports/profit-loss"
+            class="inline-flex min-h-[44px] items-center justify-center rounded-[12px] border border-white/20 px-3 text-xs font-medium text-white transition-colors hover:border-limebrand hover:text-limebrand sm:min-h-[44px] sm:border-0 sm:px-0 sm:text-sm sm:text-[#D6D7E0] sm:underline-offset-4 sm:hover:underline"
+          >
             Laporan Profit/Loss
           </NuxtLink>
-        </div>
+        </nav>
       </div>
     </footer>
   </div>

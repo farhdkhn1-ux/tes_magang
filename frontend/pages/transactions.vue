@@ -6,6 +6,7 @@ useHead({
 })
 
 const { request } = useApi()
+const cache = useAppCache()
 
 const transactions = ref<TransactionItem[]>([])
 const meta = ref<PaginationMeta | null>(null)
@@ -40,12 +41,26 @@ const selectedFormCoa = computed(() => coas.value.find(c => c.id === Number(form
 const hasActiveFilters = computed(() => Boolean(startDate.value || endDate.value || coaFilter.value || search.value.trim()))
 
 async function fetchCoas() {
+  const cached = cache.get<Coa[]>('coas:all')
+  if (cached) {
+    coas.value = cached
+    return
+  }
   const res = await request<{ data: Coa[] }>('/coas')
   coas.value = res.data
+  cache.set('coas:all', res.data)
 }
 
 async function fetchTransactions() {
-  loading.value = true
+  const isDefault = !hasActiveFilters.value && page.value === 1
+  const cached = isDefault ? cache.get<PaginatedResponse<TransactionItem>>('transactions:p1') : null
+  if (cached) {
+    transactions.value = cached.data
+    meta.value = cached.meta
+    loading.value = false
+  } else {
+    loading.value = true
+  }
   errorMessage.value = ''
 
   try {
@@ -61,8 +76,11 @@ async function fetchTransactions() {
     })
     transactions.value = res.data
     meta.value = res.meta
+    if (isDefault) cache.set('transactions:p1', res)
   } catch (err) {
-    errorMessage.value = extractApiError(err, 'Gagal memuat daftar transaksi.')
+    if (!cached) {
+      errorMessage.value = extractApiError(err, 'Gagal memuat daftar transaksi.')
+    }
   } finally {
     loading.value = false
   }
@@ -170,6 +188,10 @@ async function saveTransaction() {
     }
 
     formModalOpen.value = false
+    cache.invalidate('transactions:')
+    cache.invalidate('dashboard:')
+    cache.invalidate('report:')
+    cache.invalidate('coas:')
     await fetchTransactions()
   } catch (err) {
     formErrors.value = extractFieldErrors(err)
@@ -191,6 +213,10 @@ async function confirmDelete() {
     })
     banner.value = { type: 'success', message: res.message || 'Transaksi berhasil dihapus.' }
     deleteTarget.value = null
+    cache.invalidate('transactions:')
+    cache.invalidate('dashboard:')
+    cache.invalidate('report:')
+    cache.invalidate('coas:')
     await fetchTransactions()
   } catch (err) {
     banner.value = { type: 'error', message: extractApiError(err, 'Gagal menghapus transaksi.') }

@@ -27,6 +27,8 @@ export function useAuth() {
       },
     })
 
+    const cache = useAppCache()
+    cache.invalidate()
     token.value = res.data.token
     user.value = res.data.user
   }
@@ -40,6 +42,8 @@ export function useAuth() {
       body: { email, password },
     })
 
+    const cache = useAppCache()
+    cache.invalidate()
     token.value = res.data.token
     user.value = res.data.user
   }
@@ -62,11 +66,13 @@ export function useAuth() {
   }
 
   async function logout(): Promise<void> {
+    const cache = useAppCache()
     try {
       if (token.value) {
         await request('/logout', { method: 'POST' })
       }
     } finally {
+      cache.invalidate()
       token.value = null
       user.value = null
       await navigateTo('/login')

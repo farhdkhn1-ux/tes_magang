@@ -6,6 +6,7 @@ useHead({
 })
 
 const { request } = useApi()
+const cache = useAppCache()
 
 const categories = ref<CoaCategory[]>([])
 const loading = ref(true)
@@ -26,7 +27,14 @@ const deleteTarget = ref<CoaCategory | null>(null)
 const deleting = ref(false)
 
 async function fetchCategories() {
-  loading.value = true
+  const isDefault = !search.value.trim() && !typeFilter.value
+  const cached = isDefault ? cache.get<CoaCategory[]>('categories:all') : null
+  if (cached) {
+    categories.value = cached
+    loading.value = false
+  } else {
+    loading.value = true
+  }
   errorMessage.value = ''
 
   try {
@@ -37,8 +45,11 @@ async function fetchCategories() {
       },
     })
     categories.value = res.data
+    if (isDefault) cache.set('categories:all', res.data)
   } catch (err) {
-    errorMessage.value = extractApiError(err, 'Gagal memuat daftar kategori COA.')
+    if (!cached) {
+      errorMessage.value = extractApiError(err, 'Gagal memuat daftar kategori COA.')
+    }
   } finally {
     loading.value = false
   }
@@ -88,6 +99,9 @@ async function saveCategory() {
     }
 
     formModalOpen.value = false
+    cache.invalidate('categories:')
+    cache.invalidate('report:')
+    cache.invalidate('dashboard:')
     await fetchCategories()
   } catch (err) {
     formErrors.value = extractFieldErrors(err)
@@ -109,6 +123,9 @@ async function confirmDelete() {
     })
     banner.value = { type: 'success', message: res.message || 'Kategori COA berhasil dihapus.' }
     deleteTarget.value = null
+    cache.invalidate('categories:')
+    cache.invalidate('report:')
+    cache.invalidate('dashboard:')
     await fetchCategories()
   } catch (err) {
     banner.value = { type: 'error', message: extractApiError(err, 'Kategori tidak dapat dihapus.') }
