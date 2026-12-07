@@ -133,6 +133,13 @@ async function onSubmit() {
             {{ submitting ? 'Memproses login...' : 'Masuk ke Dashboard' }}
           </button>
         </form>
+
+        <p class="mt-5 text-center text-sm text-muted">
+          Belum punya akun?
+          <NuxtLink to="/register" class="font-semibold text-ink underline underline-offset-4 hover:text-income">
+            Daftar di sini
+          </NuxtLink>
+        </p>
       </div>
     </section>
   </div>

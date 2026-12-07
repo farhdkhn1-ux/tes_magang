@@ -271,16 +271,16 @@ function jumpToLatestMonth() {
               </div>
               <div class="shrink-0 text-left sm:text-right">
                 <span
-                  v-if="tx.coa?.category?.type === 'income' || tx.credit > 0"
+                  v-if="tx.credit > 0"
                   class="tabular-nums-strict inline-block rounded-[7px] border border-ink/20 bg-income-soft px-2.5 py-1 text-xs font-semibold text-income"
                 >
-                  Income +{{ formatRupiah(tx.credit || tx.debit) }}
+                  Credit {{ formatRupiah(tx.credit) }}
                 </span>
                 <span
                   v-else
                   class="tabular-nums-strict inline-block rounded-[7px] border border-ink/20 bg-expense-soft px-2.5 py-1 text-xs font-semibold text-expense"
                 >
-                  Expense -{{ formatRupiah(tx.debit || tx.credit) }}
+                  Debit {{ formatRupiah(tx.debit) }}
                 </span>
               </div>
             </li>

@@ -8,6 +8,29 @@ export function useAuth() {
   const user = useState<AuthUser | null>('auth_user', () => null)
   const { request } = useApi()
 
+  async function register(
+    name: string,
+    email: string,
+    password: string,
+    passwordConfirmation: string,
+  ): Promise<void> {
+    const res = await request<{
+      message: string
+      data: { token: string; user: AuthUser }
+    }>('/register', {
+      method: 'POST',
+      body: {
+        name,
+        email,
+        password,
+        password_confirmation: passwordConfirmation,
+      },
+    })
+
+    token.value = res.data.token
+    user.value = res.data.user
+  }
+
   async function login(email: string, password: string): Promise<void> {
     const res = await request<{
       message: string
@@ -53,6 +76,7 @@ export function useAuth() {
   return {
     token,
     user,
+    register,
     login,
     fetchMe,
     logout,

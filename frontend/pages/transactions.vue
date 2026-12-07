@@ -309,8 +309,8 @@ async function confirmDelete() {
               <th class="px-4 py-3.5 font-semibold">Tanggal</th>
               <th class="px-4 py-3.5 font-semibold">COA & Kategori</th>
               <th class="px-4 py-3.5 font-semibold">Deskripsi</th>
-              <th class="px-4 py-3.5 font-semibold">Tipe</th>
-              <th class="px-4 py-3.5 text-right font-semibold">Nominal</th>
+              <th class="px-4 py-3.5 text-right font-semibold">Debit</th>
+              <th class="px-4 py-3.5 text-right font-semibold">Credit</th>
               <th class="px-4 py-3.5 text-right font-semibold">Aksi</th>
             </tr>
           </thead>
@@ -324,19 +324,17 @@ async function confirmDelete() {
                 <p class="text-xs text-muted">{{ tx.coa?.category?.name }}</p>
               </td>
               <td class="px-4 py-3.5 text-ink">{{ tx.description }}</td>
-              <td class="px-4 py-3.5">
-                <span
-                  class="inline-block rounded-[7px] border border-ink/25 px-2.5 py-0.5 text-xs font-semibold uppercase"
-                  :class="isIncomeTx(tx) ? 'bg-income-soft text-income' : 'bg-expense-soft text-expense'"
-                >
-                  {{ isIncomeTx(tx) ? 'Income' : 'Expense' }}
-                </span>
+              <td
+                class="tabular-nums-strict whitespace-nowrap px-4 py-3.5 text-right font-semibold"
+                :class="tx.debit > 0 ? 'text-expense' : 'text-muted'"
+              >
+                {{ formatRupiah(tx.debit) }}
               </td>
               <td
                 class="tabular-nums-strict whitespace-nowrap px-4 py-3.5 text-right font-semibold"
-                :class="isIncomeTx(tx) ? 'text-income' : 'text-expense'"
+                :class="tx.credit > 0 ? 'text-income' : 'text-muted'"
               >
-                {{ isIncomeTx(tx) ? '+' : '-' }}{{ formatRupiah(txAmount(tx)) }}
+                {{ formatRupiah(tx.credit) }}
               </td>
               <td class="px-4 py-3.5">
                 <div class="flex justify-end gap-2">
@@ -365,9 +363,9 @@ async function confirmDelete() {
             </div>
             <span
               class="tabular-nums-strict shrink-0 rounded-[7px] border border-ink/20 px-2.5 py-1 text-xs font-semibold"
-              :class="isIncomeTx(tx) ? 'bg-income-soft text-income' : 'bg-expense-soft text-expense'"
+              :class="tx.credit > 0 ? 'bg-income-soft text-income' : 'bg-expense-soft text-expense'"
             >
-              {{ isIncomeTx(tx) ? `Income +${formatRupiah(txAmount(tx))}` : `Expense -${formatRupiah(txAmount(tx))}` }}
+              {{ tx.credit > 0 ? `Credit ${formatRupiah(tx.credit)}` : `Debit ${formatRupiah(tx.debit)}` }}
             </span>
           </div>
           <div class="mt-4 flex gap-2">
@@ -416,7 +414,7 @@ async function confirmDelete() {
     <AppModal
       :open="formModalOpen"
       :title="editingItem ? 'Edit Transaksi' : 'Catat Transaksi'"
-      subtitle="Jenis pemasukan (Income) atau pengeluaran (Expense) otomatis mengikuti akun COA yang dipilih."
+      subtitle="Nominal otomatis masuk ke kolom Credit (Income) atau Debit (Expense) sesuai COA yang dipilih."
       @close="formModalOpen = false"
     >
       <form class="space-y-4" @submit.prevent="saveTransaction">
@@ -444,11 +442,11 @@ async function confirmDelete() {
             </optgroup>
           </select>
           <p v-if="selectedFormCoa?.category" class="mt-1.5 text-xs text-muted">
-            Tercatat sebagai
+            Otomatis masuk ke kolom
             <strong :class="selectedFormCoa.category.type === 'income' ? 'text-income' : 'text-expense'">
-              {{ selectedFormCoa.category.type === 'income' ? 'Income (Pemasukan)' : 'Expense (Pengeluaran)' }}
+              {{ selectedFormCoa.category.type === 'income' ? 'Credit (Income)' : 'Debit (Expense)' }}
             </strong>
-            di kategori <strong>{{ selectedFormCoa.category.name }}</strong>.
+            (kolom {{ selectedFormCoa.category.type === 'income' ? 'Debit' : 'Credit' }} otomatis Rp 0).
           </p>
           <p v-if="formErrors.coa_id" class="mt-1.5 text-xs font-medium text-expense">
             {{ formErrors.coa_id }}
@@ -486,6 +484,24 @@ async function confirmDelete() {
           <p v-if="formErrors.amount || formErrors.debit || formErrors.credit" class="mt-1.5 text-xs font-medium text-expense">
             {{ formErrors.amount || formErrors.debit || formErrors.credit }}
           </p>
+
+          <div
+            v-if="selectedFormCoa?.category"
+            class="mt-3 grid grid-cols-2 gap-2 rounded-[12px] border border-ink/20 bg-surface p-3 text-xs"
+          >
+            <div>
+              <span class="block text-muted">Debit (Expense)</span>
+              <span class="tabular-nums-strict font-bold" :class="selectedFormCoa.category.type === 'expense' ? 'text-expense' : 'text-muted'">
+                {{ formatRupiah(selectedFormCoa.category.type === 'expense' ? Number(formAmount || 0) : 0) }}
+              </span>
+            </div>
+            <div>
+              <span class="block text-muted">Credit (Income)</span>
+              <span class="tabular-nums-strict font-bold" :class="selectedFormCoa.category.type === 'income' ? 'text-income' : 'text-muted'">
+                {{ formatRupiah(selectedFormCoa.category.type === 'income' ? Number(formAmount || 0) : 0) }}
+              </span>
+            </div>
+          </div>
         </div>
 
         <div class="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">

@@ -1,7 +1,8 @@
 export default defineNuxtRouteMiddleware(async (to) => {
   const { token, user, fetchMe } = useAuth()
+  const isGuestPage = to.path === '/login' || to.path === '/register'
 
-  if (to.path === '/login') {
+  if (isGuestPage) {
     if (token.value) {
       if (!user.value) await fetchMe()
       if (token.value) return navigateTo('/dashboard')
