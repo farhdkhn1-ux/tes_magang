@@ -240,7 +240,7 @@ async function handleExportExcel() {
           <table class="w-full min-w-[640px] border-collapse text-sm">
             <thead>
               <tr class="border-b border-ink bg-ink text-white">
-                <th class="sticky left-0 z-10 bg-ink px-5 py-4 text-left font-semibold">Category</th>
+                <th class="sticky left-0 z-20 min-w-[160px] border-r border-white/15 bg-ink px-5 py-4 text-left font-semibold sm:min-w-[190px]">Category</th>
                 <th
                   v-for="month in report.months"
                   :key="month"
@@ -255,18 +255,19 @@ async function handleExportExcel() {
             <tbody>
               <tr class="border-b border-ink/20 bg-surface">
                 <th
-                  :colspan="report.months.length + 2"
                   scope="colgroup"
-                  class="px-5 py-2.5 text-left text-xs font-bold uppercase tracking-wider text-income"
+                  class="sticky left-0 z-10 border-r border-ink/15 bg-surface px-5 py-2.5 text-left text-xs font-bold uppercase tracking-wider text-income"
                 >
                   Income
                 </th>
+                <td :colspan="report.months.length + 1" class="bg-surface" />
               </tr>
 
               <tr v-if="report.income.categories.length === 0" class="border-b border-ink/15">
-                <td :colspan="report.months.length + 2" class="px-5 py-3 text-muted">
-                  Belum ada kategori bertipe Income.
+                <td class="sticky left-0 z-10 border-r border-ink/15 bg-white px-5 py-3 text-xs text-muted sm:text-sm">
+                  Belum ada kategori Income.
                 </td>
+                <td :colspan="report.months.length + 1" class="bg-white" />
               </tr>
 
               <tr
@@ -274,7 +275,7 @@ async function handleExportExcel() {
                 :key="'inc-' + cat.id"
                 class="border-b border-ink/15 hover:bg-surface/50"
               >
-                <td class="sticky left-0 bg-white px-5 py-3 font-medium text-ink">{{ cat.name }}</td>
+                <td class="sticky left-0 z-10 border-r border-ink/15 bg-white px-5 py-3 font-medium text-ink">{{ cat.name }}</td>
                 <td
                   v-for="month in report.months"
                   :key="cat.id + '-' + month"
@@ -288,7 +289,7 @@ async function handleExportExcel() {
               </tr>
 
               <tr class="border-y border-ink bg-income-soft font-bold text-income">
-                <td class="sticky left-0 bg-income-soft px-5 py-3.5">Total Income</td>
+                <td class="sticky left-0 z-10 border-r border-ink/15 bg-income-soft px-5 py-3.5">Total Income</td>
                 <td
                   v-for="month in report.months"
                   :key="'tot-inc-' + month"
@@ -303,18 +304,19 @@ async function handleExportExcel() {
 
               <tr class="border-b border-ink/20 bg-surface">
                 <th
-                  :colspan="report.months.length + 2"
                   scope="colgroup"
-                  class="px-5 py-2.5 text-left text-xs font-bold uppercase tracking-wider text-expense"
+                  class="sticky left-0 z-10 border-r border-ink/15 bg-surface px-5 py-2.5 text-left text-xs font-bold uppercase tracking-wider text-expense"
                 >
                   Expense
                 </th>
+                <td :colspan="report.months.length + 1" class="bg-surface" />
               </tr>
 
               <tr v-if="report.expense.categories.length === 0" class="border-b border-ink/15">
-                <td :colspan="report.months.length + 2" class="px-5 py-3 text-muted">
-                  Belum ada kategori bertipe Expense.
+                <td class="sticky left-0 z-10 border-r border-ink/15 bg-white px-5 py-3 text-xs text-muted sm:text-sm">
+                  Belum ada kategori Expense.
                 </td>
+                <td :colspan="report.months.length + 1" class="bg-white" />
               </tr>
 
               <tr
@@ -322,7 +324,7 @@ async function handleExportExcel() {
                 :key="'exp-' + cat.id"
                 class="border-b border-ink/15 hover:bg-surface/50"
               >
-                <td class="sticky left-0 bg-white px-5 py-3 font-medium text-ink">{{ cat.name }}</td>
+                <td class="sticky left-0 z-10 border-r border-ink/15 bg-white px-5 py-3 font-medium text-ink">{{ cat.name }}</td>
                 <td
                   v-for="month in report.months"
                   :key="cat.id + '-' + month"
@@ -336,7 +338,7 @@ async function handleExportExcel() {
               </tr>
 
               <tr class="border-y border-ink bg-expense-soft font-bold text-expense">
-                <td class="sticky left-0 bg-expense-soft px-5 py-3.5">Total Expense</td>
+                <td class="sticky left-0 z-10 border-r border-ink/15 bg-expense-soft px-5 py-3.5">Total Expense</td>
                 <td
                   v-for="month in report.months"
                   :key="'tot-exp-' + month"
@@ -350,7 +352,7 @@ async function handleExportExcel() {
               </tr>
 
               <tr class="bg-ink font-bold text-white">
-                <td class="sticky left-0 bg-ink px-5 py-4 text-base">Net Income</td>
+                <td class="sticky left-0 z-10 border-r border-white/15 bg-ink px-5 py-4 text-base">Net Income</td>
                 <td
                   v-for="month in report.months"
                   :key="'net-' + month"
