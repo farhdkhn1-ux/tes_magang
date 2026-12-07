@@ -22,6 +22,32 @@ class ProfitLossApiTest extends TestCase
             ->assertJson(['message' => 'Unauthenticated.']);
     }
 
+    public function test_user_can_register_and_access_protected_routes(): void
+    {
+        $res = $this->postJson('/api/register', [
+            'name' => 'Farhad Uji',
+            'email' => 'farhad.uji@example.com',
+            'password' => 'secret123',
+            'password_confirmation' => 'secret123',
+        ])->assertCreated()
+            ->assertJsonStructure(['message', 'data' => ['token', 'token_type', 'user' => ['id', 'name', 'email']]]);
+
+        $token = $res->json('data.token');
+
+        $this->withToken($token)
+            ->getJson('/api/me')
+            ->assertOk()
+            ->assertJsonPath('data.email', 'farhad.uji@example.com');
+
+        $this->postJson('/api/register', [
+            'name' => 'Duplikat',
+            'email' => 'farhad.uji@example.com',
+            'password' => 'secret123',
+            'password_confirmation' => 'secret123',
+        ])->assertStatus(422)
+            ->assertJsonValidationErrors(['email']);
+    }
+
     public function test_user_can_login_check_me_and_logout(): void
     {
         $this->seed(DatabaseSeeder::class);

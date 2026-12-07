@@ -104,6 +104,7 @@ Semua endpoint memakai prefix `/api` dan format JSON. Kecuali `POST /api/login`,
 
 | Method | Endpoint | Deskripsi |
 | --- | --- | --- |
+| POST | `/api/register` | Daftar akun baru dan mendapatkan Bearer token Sanctum |
 | POST | `/api/login` | Login dan mendapatkan Bearer token Sanctum |
 | GET | `/api/me` | Data user yang sedang login |
 | POST | `/api/logout` | Revoke token aktif |
